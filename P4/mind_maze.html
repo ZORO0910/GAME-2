@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Mind Maze Challenge</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            background: #111;
+            color: white;
+        }
+
+        h1 {
+            margin-top: 20px;
+        }
+
+        #grid {
+            display: grid;
+            grid-template-columns: repeat(3, 80px);
+            gap: 10px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .box {
+            width: 80px;
+            height: 80px;
+            background: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            border-radius: 10px;
+        }
+
+        .hidden {
+            background: #111;
+            color: transparent;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 8px;
+        }
+
+        #score {
+            margin-top: 15px;
+            font-size: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🧠 Mind Maze Challenge</h1>
+    <p>Remember the numbers and click in order!</p>
+
+    <div id="grid"></div>
+
+    <button onclick="startGame()">Start Game</button>
+
+    <div id="score">Score: 0</div>
+
+    <script>
+        let level = 3;
+        let numbers = [];
+        let clicked = [];
+        let score = 0;
+
+        function startGame() {
+            numbers = [];
+            clicked = [];
+            let grid = document.getElementById("grid");
+            grid.innerHTML = "";
+
+            let total = level;
+
+            for (let i = 1; i <= total; i++) {
+                numbers.push(i);
+            }
+
+            numbers.sort(() => Math.random() - 0.5);
+
+            numbers.forEach(num => {
+                let div = document.createElement("div");
+                div.className = "box";
+                div.innerText = num;
+
+                div.onclick = () => handleClick(div, num);
+
+                grid.appendChild(div);
+            });
+
+            // Hide numbers after 2 sec
+            setTimeout(() => {
+                document.querySelectorAll(".box").forEach(box => {
+                    box.classList.add("hidden");
+                });
+            }, 2000);
+        }
+
+        function handleClick(div, num) {
+            let expected = clicked.length + 1;
+
+            if (num === expected) {
+                div.style.background = "green";
+                div.innerText = num;
+                clicked.push(num);
+
+                if (clicked.length === numbers.length) {
+                    score += 10;
+                    document.getElementById("score").innerText = "Score: " + score;
+
+                    level++; // slowly increase difficulty
+                    setTimeout(startGame, 1000);
+                }
+            } else {
+                div.style.background = "red";
+                alert("Game Over! Your score: " + score);
+                level = 3;
+                score = 0;
+                document.getElementById("score").innerText = "Score: 0";
+            }
+        }
+    </script>
+
+</body>
+
+</html>
